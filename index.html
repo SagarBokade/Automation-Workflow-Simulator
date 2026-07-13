@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automation Workflow Dashboard & Simulator</title>
+  <!-- Google Fonts: Outfit (UI) and Fira Code (Terminal) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>AutoFlow</h1>
+          <span>Automation Engine v2.4</span>
+        </div>
+      </div>
+
+      <!-- Main Controls -->
+      <div class="header-controls">
+        <button id="btn-start" class="btn btn-primary" title="Start Simulation">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="icon"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+          Run
+        </button>
+        <button id="btn-pause" class="btn btn-secondary" title="Pause Simulation" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor" class="icon"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          Pause
+        </button>
+        <button id="btn-step" class="btn btn-secondary" title="Execute Next Step">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="icon"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          Step
+        </button>
+        <button id="btn-reset" class="btn btn-secondary" title="Reset Workflow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" /></svg>
+          Reset
+        </button>
+
+        <div class="control-separator"></div>
+
+        <!-- Speed Selector -->
+        <div class="speed-control">
+          <label for="select-speed">Speed:</label>
+          <select id="select-speed" class="form-select">
+            <option value="2000">Slow (2s)</option>
+            <option value="1000" selected>Normal (1s)</option>
+            <option value="400">Fast (0.4s)</option>
+            <option value="50">Instant</option>
+          </select>
+        </div>
+
+        <button id="btn-settings" class="btn btn-icon" title="Configuration Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.43l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 010-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- COLUMN 1: WORKFLOW VIEW (Stepper) -->
+      <section class="panel panel-workflow">
+        <div class="panel-header">
+          <h2>Workflow Map</h2>
+          <div class="status-summary">
+            <span class="status-dot pulsing" id="flow-status-dot"></span>
+            <span id="flow-status-text">Engine Idle</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="stepper" id="workflow-stepper">
+            <!-- Step 1 -->
+            <div class="step-card" data-step="1" id="step-1">
+              <div class="step-line-connector"></div>
+              <div class="step-number-container">
+                <div class="step-indicator">
+                  <span class="step-num">1</span>
+                  <div class="step-spinner"></div>
+                </div>
+              </div>
+              <div class="step-details">
+                <h3>Email Received</h3>
+                <p>Monitor incoming emails for data triggers.</p>
+                <div class="step-meta" id="meta-step-1">Waiting for incoming email...</div>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step-card" data-step="2" id="step-2">
+              <div class="step-line-connector"></div>
+              <div class="step-number-container">
+                <div class="step-indicator">
+                  <span class="step-num">2</span>
+                  <div class="step-spinner"></div>
+                </div>
+              </div>
+              <div class="step-details">
+                <h3>Download Attachment</h3>
+                <p>Extract and download raw payload files.</p>
+                <div class="step-meta" id="meta-step-2">No download active.</div>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step-card" data-step="3" id="step-3">
+              <div class="step-line-connector"></div>
+              <div class="step-number-container">
+                <div class="step-indicator">
+                  <span class="step-num">3</span>
+                  <div class="step-spinner"></div>
+                </div>
+              </div>
+              <div class="step-details">
+                <h3>Create Folder</h3>
+                <p>Initialize workspace environment folders.</p>
+                <div class="step-meta" id="meta-step-3">Pending initialization.</div>
+              </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="step-card" data-step="4" id="step-4">
+              <div class="step-line-connector"></div>
+              <div class="step-number-container">
+                <div class="step-indicator">
+                  <span class="step-num">4</span>
+                  <div class="step-spinner"></div>
+                </div>
+              </div>
+              <div class="step-details">
+                <h3>Extract README</h3>
+                <p>Decompress package and parse parsing rules.</p>
+                <div class="step-meta" id="meta-step-4">No extraction pending.</div>
+              </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="step-card" data-step="5" id="step-5">
+              <div class="step-line-connector"></div>
+              <div class="step-number-container">
+                <div class="step-indicator">
+                  <span class="step-num">5</span>
+                  <div class="step-spinner"></div>
+                </div>
+              </div>
+              <div class="step-details">
+                <h3>Prepare Documents</h3>
+                <p>Standardize documents and build output manifest.</p>
+                <div class="step-meta" id="meta-step-5">Process idle.</div>
+              </div>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="step-card" data-step="6" id="step-6">
+              <div class="step-line-connector"></div>
+              <div class="step-number-container">
+                <div class="step-indicator">
+                  <span class="step-num">6</span>
+                  <div class="step-spinner"></div>
+                </div>
+              </div>
+              <div class="step-details">
+                <h3>Create ZIP</h3>
+                <p>Compile finalized files into compressed release.</p>
+                <div class="step-meta" id="meta-step-6">Awaiting compilation.</div>
+              </div>
+            </div>
+
+            <!-- Step 7 -->
+            <div class="step-card" data-step="7" id="step-7">
+              <div class="step-line-connector"></div>
+              <div class="step-number-container">
+                <div class="step-indicator">
+                  <span class="step-num">7</span>
+                  <div class="step-spinner"></div>
+                </div>
+              </div>
+              <div class="step-details">
+                <h3>Upload to Privix</h3>
+                <p>Store encrypted release securely in Privix cloud.</p>
+                <div class="step-meta" id="meta-step-7">Not uploaded.</div>
+              </div>
+            </div>
+
+            <!-- Step 8 -->
+            <div class="step-card" data-step="8" id="step-8">
+              <div class="step-line-connector"></div>
+              <div class="step-number-container">
+                <div class="step-indicator">
+                  <span class="step-num">8</span>
+                  <div class="step-spinner"></div>
+                </div>
+              </div>
+              <div class="step-details">
+                <h3>Create ServiceNow Incident</h3>
+                <p>Raise ServiceNow incident for tracking.</p>
+                <div class="step-meta" id="meta-step-8">No incident raised.</div>
+              </div>
+            </div>
+
+            <!-- Step 9 -->
+            <div class="step-card" data-step="9" id="step-9">
+              <div class="step-line-connector"></div>
+              <div class="step-number-container">
+                <div class="step-indicator">
+                  <span class="step-num">9</span>
+                  <div class="step-spinner"></div>
+                </div>
+              </div>
+              <div class="step-details">
+                <h3>Wait for User Approval</h3>
+                <p>Await operations supervisor verification.</p>
+                <div class="step-meta" id="meta-step-9">Awaiting trigger.</div>
+              </div>
+            </div>
+
+            <!-- Step 10 -->
+            <div class="step-card" data-step="10" id="step-10">
+              <div class="step-number-container">
+                <div class="step-indicator">
+                  <span class="step-num">10</span>
+                  <div class="step-spinner"></div>
+                </div>
+              </div>
+              <div class="step-details">
+                <h3>Finish</h3>
+                <p>Workflow completed, logs published.</p>
+                <div class="step-meta" id="meta-step-10">Pending execution.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 2: WORKSPACE INSPECTORS -->
+      <section class="panel-group panel-workspace">
+        <!-- Live Terminal -->
+        <div class="panel terminal-panel">
+          <div class="panel-header">
+            <div class="terminal-dots">
+              <span class="dot-red"></span>
+              <span class="dot-yellow"></span>
+              <span class="dot-green"></span>
+            </div>
+            <h2>Live Console Logs</h2>
+            <button id="btn-clear-logs" class="btn-clear" title="Clear Logs">Clear</button>
+          </div>
+          <div class="panel-body terminal-body" id="terminal-output">
+            <div class="log-line log-system">[SYSTEM] AutoFlow engine loaded. Ready for execution.</div>
+          </div>
+        </div>
+
+        <!-- Simulated Workspace Directory -->
+        <div class="panel explorer-panel">
+          <div class="panel-header">
+            <h2>Local Workspace Explorer</h2>
+            <span class="path-indicator" id="explorer-path">C:\Users\ASUS\Desktop\Automation\workspace</span>
+          </div>
+          <div class="panel-body explorer-body">
+            <div class="file-tree" id="file-tree-container">
+              <div class="tree-empty" id="tree-empty-message">No files generated. Start simulation to see local workspaces build.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 3: EXTERNAL INTEGRATIONS -->
+      <section class="panel-group panel-integrations">
+        <!-- Privix Cloud Storage -->
+        <div class="panel integration-panel privix-panel">
+          <div class="panel-header">
+            <div class="logo-privix">
+              <svg class="icon-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+              </svg>
+              <h2>Privix Secure Cloud</h2>
+            </div>
+            <div class="badge badge-offline" id="privix-status">Offline</div>
+          </div>
+          <div class="panel-body integration-body" id="privix-body">
+            <div class="privix-empty" id="privix-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+              </svg>
+              <p>Secure Vault Empty</p>
+            </div>
+            <div class="privix-details hidden" id="privix-details">
+              <div class="detail-row">
+                <span class="label">File Target:</span>
+                <span class="value font-code" id="privix-file-name">college-archive.zip</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">URL Hash:</span>
+                <span class="value font-code text-cyan" id="privix-hash">sha256-4ea...f2a</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Uploaded:</span>
+                <span class="value" id="privix-time">Just now</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Encryption:</span>
+                <span class="value text-green">AES-256 GCM</span>
+              </div>
+              <div class="privix-progress-bar">
+                <div class="progress-fill" id="privix-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ServiceNow Incident Logger -->
+        <div class="panel integration-panel servicenow-panel">
+          <div class="panel-header">
+            <div class="logo-snow">
+              <svg class="icon-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+              </svg>
+              <h2>ServiceNow ITSM</h2>
+            </div>
+            <div class="badge badge-offline" id="snow-status">Offline</div>
+          </div>
+          <div class="panel-body integration-body" id="snow-body">
+            <div class="snow-empty" id="snow-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
+              </svg>
+              <p>No Active Incidents Raised</p>
+            </div>
+            <div class="snow-details hidden" id="snow-details">
+              <div class="ticket-card">
+                <div class="ticket-header">
+                  <span class="ticket-number" id="snow-ticket-id">INC0000000</span>
+                  <span class="ticket-state badge-snow-state" id="snow-ticket-state">New</span>
+                </div>
+                <div class="ticket-main">
+                  <div class="ticket-row">
+                    <span class="label">Priority:</span>
+                    <span class="value text-amber font-bold" id="snow-ticket-priority">3 - Moderate</span>
+                  </div>
+                  <div class="ticket-row">
+                    <span class="label">Category:</span>
+                    <span class="value">Software / Automation</span>
+                  </div>
+                  <div class="ticket-row">
+                    <span class="label">Short Description:</span>
+                    <span class="value text-truncate" id="snow-ticket-desc">Incident reporting payload processing status.</span>
+                  </div>
+                  <div class="ticket-row">
+                    <span class="label">Caller:</span>
+                    <span class="value font-code">autoflow.agent</span>
+                  </div>
+                  <div class="ticket-row">
+                    <span class="label">Assignment:</span>
+                    <span class="value">SecOps Automation Group</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Error Injector Drawer / Toolbar (Bottom Floating or embedded in Settings Drawer) -->
+    <div class="error-injector-bar">
+      <span class="label">Inject Simulation Error:</span>
+      <div class="error-buttons">
+        <button id="err-btn-none" class="btn-err active" data-err="none">None</button>
+        <button id="err-btn-email" class="btn-err" data-err="email">Email Error</button>
+        <button id="err-btn-extract" class="btn-err" data-err="extract">README Error</button>
+        <button id="err-btn-privix" class="btn-err" data-err="privix">Privix Error</button>
+        <button id="err-btn-snow" class="btn-err" data-err="snow">ServiceNow Error</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings Drawer -->
+  <div class="settings-drawer" id="settings-drawer">
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+    <div class="drawer-content">
+      <div class="drawer-header">
+        <h2>Simulation Variables</h2>
+        <button id="btn-close-settings" class="btn-close">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <form id="settings-form">
+          <div class="form-group">
+            <label for="set-email-sender">Simulated Sender Email</label>
+            <input type="email" id="set-email-sender" class="form-control" value="ops-reporting@shiksha.edu">
+          </div>
+          <div class="form-group">
+            <label for="set-attachment-name">Attachment Filename</label>
+            <input type="text" id="set-attachment-name" class="form-control" value="college_research_dataset.zip">
+          </div>
+          <div class="form-group">
+            <label for="set-folder-name">Extraction Directory</label>
+            <input type="text" id="set-folder-name" class="form-control" value="research_workspace">
+          </div>
+          <div class="form-group">
+            <label for="set-privix-endpoint">Privix Vault Endpoint</label>
+            <input type="text" id="set-privix-endpoint" class="form-control" value="https://vault.privix.net/v1/shiksha-records">
+          </div>
+          <div class="form-group">
+            <label for="set-snow-priority">ServiceNow Incident Priority</label>
+            <select id="set-snow-priority" class="form-select">
+              <option value="1">1 - Critical</option>
+              <option value="2">2 - High</option>
+              <option value="3" selected>3 - Moderate</option>
+              <option value="4">4 - Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="set-sim-speed">Simulation Steps Delay (ms)</label>
+            <input type="number" id="set-sim-speed" class="form-control" min="50" max="10000" step="50" value="1000">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full-width">Save Settings & Restart</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: User Approval Dialog -->
+  <div class="modal-approval" id="modal-approval">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="pulse-warning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h2>Operational Supervisor Approval</h2>
+      </div>
+      <div class="modal-body">
+        <p>The automation engine has prepared the documents and packaged the bundle. Before upload finalizing, a manual verification is required.</p>
+        
+        <div class="package-verification-box">
+          <div class="verification-item">
+            <span class="lbl">Package Target:</span>
+            <span class="val font-code" id="modal-pkg-name">college_research_dataset_final.zip</span>
+          </div>
+          <div class="verification-item">
+            <span class="lbl">Generated Files:</span>
+            <span class="val" id="modal-pkg-files">5 Files included</span>
+          </div>
+          <div class="verification-item">
+            <span class="lbl">Incident Reference:</span>
+            <span class="val font-code" id="modal-pkg-incident">INC0019284</span>
+          </div>
+          <div class="verification-item">
+            <span class="lbl">Destination Vault:</span>
+            <span class="val" id="modal-pkg-vault">Privix Secure Store</span>
+          </div>
+        </div>
+
+        <p class="verification-warning-text">Confirming approval will execute the upload and complete the ServiceNow Incident resolution ticket workflow.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-approval-reject" class="btn btn-danger">Reject Release</button>
+        <button id="btn-approval-approve" class="btn btn-success">Approve Release</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
